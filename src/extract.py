@@ -1,0 +1,56 @@
+import psycopg
+import pandas as pd
+from getpass import getpass
+from pathlib import Path
+
+# 1. Credenciales de DigitalOcean
+HOST = "postgres-practica-do-user-45054670-0.h.db.ondigitalocean.com"
+PORT = 25060
+DATABASE = "smoothies_store_db"
+USER = "doadmin"
+PASSWORD = getpass("Contraseña PostgreSQL: ")
+
+# 2. Carpeta de salida dentro del proyecto
+PROYECTO = Path(__file__).resolve().parent.parent
+CARPETA = PROYECTO / "data" / "landing"
+OUTPUT = CARPETA / "customer.csv"
+
+try:
+    # Crear la carpeta si no existe
+    CARPETA.mkdir(parents=True, exist_ok=True)
+
+    # 3. Conectar a PostgreSQL
+    with psycopg.connect(
+        host=HOST,
+        port=PORT,
+        dbname=DATABASE,
+        user=USER,
+        password=PASSWORD,
+        sslmode="require",
+        connect_timeout=10
+    ) as conn:
+
+        print("¡Conexión exitosa!")
+
+        # 4. Extraer los registros
+        with conn.cursor() as cursor:
+
+            cursor.execute("SELECT * FROM public.customer;")
+
+            columnas = [col.name for col in cursor.description]
+            registros = cursor.fetchall()
+
+    # 5. Convertir a DataFrame
+    df = pd.DataFrame(registros, columns=columnas)
+
+    print("Registros extraídos:", len(df))
+    print("Columnas:", list(df.columns))
+
+    # 6. Guardar como CSV
+    df.to_csv(OUTPUT, index=False, encoding="utf-8-sig")
+
+    print("Archivo CSV generado correctamente.")
+    print("Ubicación:", OUTPUT.resolve())
+
+except (psycopg.Error, OSError, ValueError) as error:
+    print("Error:", error)
