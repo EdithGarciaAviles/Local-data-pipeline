@@ -13,7 +13,9 @@ PASSWORD = getpass("Contraseña PostgreSQL: ")
 # 2. Carpeta de salida dentro del proyecto
 PROYECTO = Path(__file__).resolve().parent.parent
 CARPETA = PROYECTO / "data" / "landing"
+
 OUTPUT = CARPETA / "customer.csv"
+OUTPUT2 = CARPETA / "sales_order.csv"
 
 try:
     # Crear la carpeta si no existe
@@ -36,21 +38,34 @@ try:
         with conn.cursor() as cursor:
 
             cursor.execute("SELECT * FROM public.customer;")
-
             columnas = [col.name for col in cursor.description]
             registros = cursor.fetchall()
 
+            cursor.execute("SELECT * FROM public.sales_order;")
+            columnas2 = [col.name for col in cursor.description]
+            registros2 = cursor.fetchall()
+
+
     # 5. Convertir a DataFrame
-    df = pd.DataFrame(registros, columns=columnas)
+    df = pd.DataFrame(registros, columns= columnas)
+    df2 = pd.DataFrame(registros2, columns= columnas2)
 
     print("Registros extraídos:", len(df))
     print("Columnas:", list(df.columns))
 
+    print("Registros extraidos:", len(df2))
+    print("Columnas:", list(df2.columns))
+
     # 6. Guardar como CSV
     df.to_csv(OUTPUT, index=False, encoding="utf-8-sig")
+    df2.to_csv(OUTPUT2, index=False, encoding= "utf-8-sig")
 
     print("Archivo CSV generado correctamente.")
     print("Ubicación:", OUTPUT.resolve())
+    print("Ubicación:", OUTPUT2.resolve())
+
 
 except (psycopg.Error, OSError, ValueError) as error:
     print("Error:", error)
+
+

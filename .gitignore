@@ -15,8 +15,11 @@ __pycache__/
 
 # Generated data
 *.parquet
+data/landing/*.csv
 data/processed/*
 data/warehouse/*
 
+
 # Editor
 .vscode/
+
